@@ -1,4 +1,4 @@
-﻿---
+---
 title: "Light and Time: Reflections on the Physical World"
 description: "Rethinking the relationship between the speed of light, motion and time."
 lang: "en"

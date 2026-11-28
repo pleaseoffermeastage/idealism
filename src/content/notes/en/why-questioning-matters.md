@@ -1,4 +1,4 @@
-﻿---
+---
 title: "Why Independent Thinking Matters"
 description: "Real thinking is not about accepting ready-made answers, but questioning the reasoning behind them."
 lang: en
