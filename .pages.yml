@@ -105,6 +105,8 @@ content:
             type: rich-text
             options:
               format: markdown
+              media: true
+              path: public/images
 
       - name: zh-notes
         label: 中文随手记录
