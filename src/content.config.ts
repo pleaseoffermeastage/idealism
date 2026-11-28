@@ -11,62 +11,86 @@ const posts = defineCollection({
   }),
 
   schema: z.object({
-    // 文章标题
     title: z.string(),
-
-    // 文章摘要
     description: z.string(),
-
-    // 文章语言
     lang: z.enum(["zh", "en"]),
 
-    // 一级栏目
-    section: z.string(),
+    // 新格式：完整分类，例如 academic/physics
+    classification: z.string().optional(),
 
-    // 二级分类
-    category: z.string(),
+    // 旧格式：兼容现有文章
+    section: z.string().optional(),
+    category: z.string().optional(),
 
-    // 标签
     tags: z.array(z.string()).default([]),
-
-    // 封面图片
     cover: z.string().optional(),
-
-    // 发布日期
     pubDate: z.coerce.date(),
-
-    // 是否为草稿
     draft: z.boolean().default(false),
-
-    // 中英文文章关联 ID
     translationKey: z.string().optional(),
   }).superRefine((data, ctx) => {
-    // 检查一级栏目是否存在
+    let sectionSlug = data.section;
+    let categorySlug = data.category;
+
+    // 优先解析新格式
+    if (data.classification) {
+      const parts = data.classification.split("/");
+
+      if (parts.length !== 2 || !parts[0] || !parts[1]) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["classification"],
+          message: "分类格式错误，应为 section/category",
+        });
+        return;
+      }
+
+      sectionSlug = parts[0];
+      categorySlug = parts[1];
+    }
+
+    if (!sectionSlug || !categorySlug) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["classification"],
+        message: "必须填写完整分类",
+      });
+      return;
+    }
+
     const section = sections.find(
-      (item) => item.slug === data.section
+      (item) => item.slug === sectionSlug
     );
 
     if (!section) {
       ctx.addIssue({
         code: "custom",
-        path: ["section"],
-        message: `不存在的一级栏目：${data.section}`,
+        path: ["classification"],
+        message: `不存在的一级栏目：${sectionSlug}`,
       });
       return;
     }
 
-    // 检查二级分类是否属于该一级栏目
     const category = section.categories.find(
-      (item) => item.slug === data.category
+      (item) => item.slug === categorySlug
     );
 
     if (!category) {
       ctx.addIssue({
         code: "custom",
-        path: ["category"],
-        message: `分类 ${data.category} 不属于栏目 ${data.section}`,
+        path: ["classification"],
+        message: `分类 ${categorySlug} 不属于栏目 ${sectionSlug}`,
       });
     }
+  }).transform((data) => {
+    const [sectionSlug, categorySlug] = data.classification
+      ? data.classification.split("/")
+      : [data.section!, data.category!];
+
+    return {
+      ...data,
+      section: sectionSlug,
+      category: categorySlug,
+    };
   }),
 });
 

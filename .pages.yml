@@ -15,7 +15,7 @@ content:
         format: yaml-frontmatter
         view:
           primary: title
-          fields: [title, pubDate, section, category, draft]
+          fields: [title, pubDate, classification, draft]
           sort: [pubDate]
           default:
             sort: pubDate
@@ -37,50 +37,36 @@ content:
             default: zh
             options:
               values: [zh]
-          - name: section
-            label: 一级栏目
+          - name: classification
+            label: 文章分类
             type: select
             required: true
             options:
               values:
-                - name: academic
-                  label: 学术
-                - name: literature
-                  label: 文学短剧
-                - name: principles
-                  label: 万物原理
-                - name: trading
-                  label: 投机交易
-          - name: category
-            label: 二级分类
-            type: select
-            required: true
-            options:
-              values:
-                - name: philosophy
-                  label: 唯心哲学
-                - name: physics
-                  label: 物理
-                - name: biotechnology
-                  label: 生物技术
-                - name: planning
-                  label: 计划
-                - name: stories
-                  label: 小说
-                - name: dramas
-                  label: 短剧
-                - name: miscellany
-                  label: 杂记
-                - name: reflections
-                  label: 杂感
-                - name: life
-                  label: 生活
-                - name: theory
-                  label: 理论
-                - name: reviews
-                  label: 复盘
-                - name: trading
-                  label: 交易
+                - name: academic/philosophy
+                  label: 学术 / 唯心哲学
+                - name: academic/physics
+                  label: 学术 / 物理
+                - name: academic/biotechnology
+                  label: 学术 / 生物技术
+                - name: literature/planning
+                  label: 文学短剧 / 计划
+                - name: literature/stories
+                  label: 文学短剧 / 小说
+                - name: literature/dramas
+                  label: 文学短剧 / 短剧
+                - name: principles/miscellany
+                  label: 万物原理 / 杂记
+                - name: principles/reflections
+                  label: 万物原理 / 杂感
+                - name: principles/life
+                  label: 万物原理 / 生活
+                - name: trading/theory
+                  label: 投机交易 / 理论
+                - name: trading/reviews
+                  label: 投机交易 / 复盘
+                - name: trading/trading
+                  label: 投机交易 / 交易
           - name: tags
             label: 标签
             type: string
@@ -175,7 +161,7 @@ content:
         format: yaml-frontmatter
         view:
           primary: title
-          fields: [title, pubDate, section, category, draft]
+          fields: [title, pubDate, classification, draft]
           sort: [pubDate]
           default:
             sort: pubDate
@@ -197,50 +183,36 @@ content:
             default: en
             options:
               values: [en]
-          - name: section
-            label: Main Section
+          - name: classification
+            label: Article Category
             type: select
             required: true
             options:
               values:
-                - name: academic
-                  label: Academic
-                - name: literature
-                  label: Literature & Drama
-                - name: principles
-                  label: Principles of Everything
-                - name: trading
-                  label: Speculative Trading
-          - name: category
-            label: Subcategory
-            type: select
-            required: true
-            options:
-              values:
-                - name: philosophy
-                  label: Idealist Philosophy
-                - name: physics
-                  label: Physics
-                - name: biotechnology
-                  label: Biotechnology
-                - name: planning
-                  label: Planning
-                - name: stories
-                  label: Short Stories
-                - name: dramas
-                  label: Short Dramas
-                - name: miscellany
-                  label: Miscellany
-                - name: reflections
-                  label: Reflections
-                - name: life
-                  label: Life
-                - name: theory
-                  label: Theory
-                - name: reviews
-                  label: Reviews
-                - name: trading
-                  label: Trading
+                - name: academic/philosophy
+                  label: Academic / Idealist Philosophy
+                - name: academic/physics
+                  label: Academic / Physics
+                - name: academic/biotechnology
+                  label: Academic / Biotechnology
+                - name: literature/planning
+                  label: Literature & Drama / Planning
+                - name: literature/stories
+                  label: Literature & Drama / Short Stories
+                - name: literature/dramas
+                  label: Literature & Drama / Short Dramas
+                - name: principles/miscellany
+                  label: Principles of Everything / Miscellany
+                - name: principles/reflections
+                  label: Principles of Everything / Reflections
+                - name: principles/life
+                  label: Principles of Everything / Life
+                - name: trading/theory
+                  label: Speculative Trading / Theory
+                - name: trading/reviews
+                  label: Speculative Trading / Reviews
+                - name: trading/trading
+                  label: Speculative Trading / Trading
           - name: tags
             label: Tags
             type: string

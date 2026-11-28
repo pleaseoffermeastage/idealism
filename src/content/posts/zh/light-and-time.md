@@ -2,8 +2,7 @@
 title: 光与时间：一次关于物理世界的思考
 description: 从光速、运动和时间的关系出发，重新思考我们对物理世界的理解。
 lang: zh
-section: academic
-category: physics
+classification: academic/physics
 tags:
   - 物理
   - 光速
