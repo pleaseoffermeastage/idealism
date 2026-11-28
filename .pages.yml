@@ -1,0 +1,315 @@
+media:
+  input: public/images
+  output: /images
+  categories: [image]
+
+content:
+  - name: chinese-content
+    label: 中文内容
+    type: group
+    items:
+      - name: zh-posts
+        label: 中文正式文章
+        type: collection
+        path: src/content/posts/zh
+        format: yaml-frontmatter
+        view:
+          primary: title
+          fields: [title, pubDate, section, category, draft]
+          sort: [pubDate]
+          default:
+            sort: pubDate
+            order: desc
+        fields:
+          - name: title
+            label: 文章标题
+            type: string
+            required: true
+          - name: description
+            label: 文章摘要
+            type: text
+            required: true
+          - name: lang
+            label: 语言
+            type: select
+            required: true
+            readonly: true
+            options:
+              values: [zh]
+          - name: section
+            label: 一级栏目
+            type: select
+            required: true
+            options:
+              values:
+                - name: academic
+                  label: 学术
+                - name: literature
+                  label: 文学短剧
+                - name: principles
+                  label: 万物原理
+                - name: trading
+                  label: 投机交易
+          - name: category
+            label: 二级分类
+            type: select
+            required: true
+            options:
+              values:
+                - name: philosophy
+                  label: 唯心哲学
+                - name: physics
+                  label: 物理
+                - name: biotechnology
+                  label: 生物技术
+                - name: planning
+                  label: 计划
+                - name: stories
+                  label: 小说
+                - name: dramas
+                  label: 短剧
+                - name: miscellany
+                  label: 杂记
+                - name: reflections
+                  label: 杂感
+                - name: life
+                  label: 生活
+                - name: theory
+                  label: 理论
+                - name: reviews
+                  label: 复盘
+                - name: trading
+                  label: 交易
+          - name: tags
+            label: 标签
+            type: string
+            list: true
+          - name: cover
+            label: 封面图片
+            type: image
+          - name: pubDate
+            label: 发布日期
+            type: date
+            required: true
+            options:
+              format: yyyy-MM-dd
+          - name: draft
+            label: 草稿
+            type: boolean
+            default: false
+          - name: translationKey
+            label: 中英文关联 ID
+            type: string
+          - name: body
+            label: 正文
+            type: rich-text
+            options:
+              format: markdown
+
+      - name: zh-notes
+        label: 中文随手记录
+        type: collection
+        path: src/content/notes/zh
+        format: yaml-frontmatter
+        view:
+          primary: title
+          fields: [title, pubDate, draft]
+          sort: [pubDate]
+          default:
+            sort: pubDate
+            order: desc
+        fields:
+          - name: title
+            label: 标题
+            type: string
+            required: true
+          - name: description
+            label: 摘要
+            type: text
+            required: true
+          - name: lang
+            label: 语言
+            type: select
+            required: true
+            readonly: true
+            options:
+              values: [zh]
+          - name: tags
+            label: 标签
+            type: string
+            list: true
+          - name: pubDate
+            label: 发布日期
+            type: date
+            required: true
+            options:
+              format: yyyy-MM-dd
+          - name: draft
+            label: 草稿
+            type: boolean
+            default: false
+          - name: translationKey
+            label: 中英文关联 ID
+            type: string
+          - name: body
+            label: 正文
+            type: rich-text
+            options:
+              format: markdown
+
+  - name: english-content
+    label: English Content
+    type: group
+    items:
+      - name: en-posts
+        label: English Articles
+        type: collection
+        path: src/content/posts/en
+        format: yaml-frontmatter
+        view:
+          primary: title
+          fields: [title, pubDate, section, category, draft]
+          sort: [pubDate]
+          default:
+            sort: pubDate
+            order: desc
+        fields:
+          - name: title
+            label: Article Title
+            type: string
+            required: true
+          - name: description
+            label: Description
+            type: text
+            required: true
+          - name: lang
+            label: Language
+            type: select
+            required: true
+            readonly: true
+            options:
+              values: [en]
+          - name: section
+            label: Main Section
+            type: select
+            required: true
+            options:
+              values:
+                - name: academic
+                  label: Academic
+                - name: literature
+                  label: Literature & Drama
+                - name: principles
+                  label: Principles of Everything
+                - name: trading
+                  label: Speculative Trading
+          - name: category
+            label: Subcategory
+            type: select
+            required: true
+            options:
+              values:
+                - name: philosophy
+                  label: Idealist Philosophy
+                - name: physics
+                  label: Physics
+                - name: biotechnology
+                  label: Biotechnology
+                - name: planning
+                  label: Planning
+                - name: stories
+                  label: Short Stories
+                - name: dramas
+                  label: Short Dramas
+                - name: miscellany
+                  label: Miscellany
+                - name: reflections
+                  label: Reflections
+                - name: life
+                  label: Life
+                - name: theory
+                  label: Theory
+                - name: reviews
+                  label: Reviews
+                - name: trading
+                  label: Trading
+          - name: tags
+            label: Tags
+            type: string
+            list: true
+          - name: cover
+            label: Cover Image
+            type: image
+          - name: pubDate
+            label: Publication Date
+            type: date
+            required: true
+            options:
+              format: yyyy-MM-dd
+          - name: draft
+            label: Draft
+            type: boolean
+            default: false
+          - name: translationKey
+            label: Translation Key
+            type: string
+          - name: body
+            label: Article Body
+            type: rich-text
+            options:
+              format: markdown
+
+      - name: en-notes
+        label: English Notes
+        type: collection
+        path: src/content/notes/en
+        format: yaml-frontmatter
+        view:
+          primary: title
+          fields: [title, pubDate, draft]
+          sort: [pubDate]
+          default:
+            sort: pubDate
+            order: desc
+        fields:
+          - name: title
+            label: Title
+            type: string
+            required: true
+          - name: description
+            label: Description
+            type: text
+            required: true
+          - name: lang
+            label: Language
+            type: select
+            required: true
+            readonly: true
+            options:
+              values: [en]
+          - name: tags
+            label: Tags
+            type: string
+            list: true
+          - name: pubDate
+            label: Publication Date
+            type: date
+            required: true
+            options:
+              format: yyyy-MM-dd
+          - name: draft
+            label: Draft
+            type: boolean
+            default: false
+          - name: translationKey
+            label: Translation Key
+            type: string
+          - name: body
+            label: Note Body
+            type: rich-text
+            options:
+              format: markdown
+
+settings:
+  content:
+    merge: true
