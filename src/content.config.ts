@@ -82,6 +82,7 @@ const notes = defineCollection({
     description: z.string(),
     lang: z.enum(["zh", "en"]),
     tags: z.array(z.string()).default([]),
+    cover: z.string().optional(),
     pubDate: z.coerce.date(),
     draft: z.boolean().default(false),
     translationKey: z.string().optional(),

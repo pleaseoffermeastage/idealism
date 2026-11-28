@@ -1,4 +1,4 @@
-﻿
+
 ---
 interface Props {
   note: {
@@ -8,6 +8,7 @@ interface Props {
       description: string;
       pubDate: Date;
       tags: string[];
+      cover?: string;
     };
   };
   lang: "zh" | "en";
@@ -29,6 +30,21 @@ const date = note.data.pubDate.toLocaleDateString(
 ---
 
 <article class="note-card">
+  {note.data.cover && (
+    <a
+      class="cover-link"
+      href={`/${lang}/notes/${slug}/`}
+      aria-label={note.data.title}
+    >
+      <img
+        class="cover"
+        src={note.data.cover}
+        alt={note.data.title}
+        loading="lazy"
+      />
+    </a>
+  )}
+
   <time datetime={note.data.pubDate.toISOString()}>
     {date}
   </time>
@@ -54,6 +70,25 @@ const date = note.data.pubDate.toLocaleDateString(
   .note-card {
     padding: 25px 0;
     border-bottom: 1px solid var(--border-color, #e8e5df);
+  }
+
+  .cover-link {
+    display: block;
+    margin-bottom: 18px;
+    overflow: hidden;
+    border-radius: 8px;
+  }
+
+  .cover {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+  }
+
+  .cover-link:hover .cover {
+    transform: scale(1.03);
   }
 
   time {

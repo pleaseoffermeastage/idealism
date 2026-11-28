@@ -1,4 +1,4 @@
-﻿
+
 ---
 import { getCollection, render } from "astro:content";
 import SiteLayout from "../../../layouts/SiteLayout.astro";
@@ -102,6 +102,16 @@ const date = note.data.pubDate.toLocaleDateString(
             {content.readOther} →
           </a>
         )}
+
+        {note.data.cover && (
+          <figure class="note-cover">
+            <img
+              src={note.data.cover}
+              alt={note.data.title}
+              loading="eager"
+            />
+          </figure>
+        )}
       </header>
 
       <div class="note-content">
@@ -187,11 +197,24 @@ const date = note.data.pubDate.toLocaleDateString(
     font-size: 14px;
   }
 
+  .note-cover {
+    margin: 30px 0 0;
+  }
+
+  .note-cover img {
+    display: block;
+    width: 100%;
+    max-height: 520px;
+    object-fit: contain;
+    border-radius: 10px;
+  }
+
   .note-content {
     padding: 35px 0;
     font-size: 17px;
     line-height: 2;
     color: #444;
+    overflow-wrap: anywhere;
   }
 
   .note-content :global(h2),
@@ -207,6 +230,26 @@ const date = note.data.pubDate.toLocaleDateString(
 
   .note-content :global(strong) {
     color: #333;
+  }
+
+  .note-content :global(img) {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 25px auto;
+    border-radius: 8px;
+  }
+
+  .note-content :global(figure) {
+    margin: 25px 0;
+  }
+
+  .note-content :global(figcaption) {
+    text-align: center;
+    color: #999;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-top: 8px;
   }
 
   .note-footer {
@@ -230,6 +273,10 @@ const date = note.data.pubDate.toLocaleDateString(
 
     .note-content {
       font-size: 16px;
+    }
+
+    .note-cover img {
+      max-height: 350px;
     }
   }
 </style>
