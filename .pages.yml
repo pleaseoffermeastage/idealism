@@ -105,7 +105,6 @@ content:
             type: rich-text
             options:
               format: markdown
-              media: true
               path: public/images
 
       - name: zh-notes
@@ -140,6 +139,9 @@ content:
             label: 标签
             type: string
             list: true
+          - name: cover
+            label: 封面图片
+            type: image
           - name: pubDate
             label: 发布日期
             type: date
@@ -158,6 +160,7 @@ content:
             type: rich-text
             options:
               format: markdown
+              path: public/images
 
   - name: english-content
     label: English Content
@@ -260,6 +263,7 @@ content:
             type: rich-text
             options:
               format: markdown
+              path: public/images
 
       - name: en-notes
         label: English Notes
@@ -293,6 +297,9 @@ content:
             label: Tags
             type: string
             list: true
+          - name: cover
+            label: Cover Image
+            type: image  
           - name: pubDate
             label: Publication Date
             type: date
@@ -311,6 +318,7 @@ content:
             type: rich-text
             options:
               format: markdown
+              path: public/images
 
 settings:
   content:
