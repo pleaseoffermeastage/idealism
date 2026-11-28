@@ -1,6 +1,7 @@
 ---
-title: "Why Independent Thinking Matters"
-description: "Real thinking is not about accepting ready-made answers, but questioning the reasoning behind them."
+title: Why Independent Thinking Matters
+description: Real thinking is not about accepting ready-made answers, but
+  questioning the reasoning behind them.
 lang: en
 tags:
   - Thinking
@@ -8,9 +9,9 @@ tags:
   - Independent Thinking
 pubDate: 2026-11-28
 draft: false
-translationKey: "why-questioning-matters-001"
+translationKey: why-questioning-matters-001
+cover: /images/69bd2bbf0f3b6.webp
 ---
-
 We often accept answers that others have already provided, but rarely ask: How was this answer actually reached?
 
 Knowledge can be taught and conclusions can be memorized, but the ability to think must be developed through continuous questioning.
