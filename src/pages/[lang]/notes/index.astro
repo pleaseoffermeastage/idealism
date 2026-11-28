@@ -1,0 +1,121 @@
+﻿
+---
+import SiteLayout from "../../../layouts/SiteLayout.astro";
+import type { Language } from "../../../data/categories";
+import { getPublishedNotes } from "../../../lib/notes";
+import NoteCard from "../../../components/NoteCard.astro";
+
+export function getStaticPaths() {
+  return [
+    { params: { lang: "zh" } },
+    { params: { lang: "en" } },
+  ];
+}
+
+const { lang } = Astro.params as { lang: Language };
+
+const notes = await getPublishedNotes(lang);
+
+const content = {
+  zh: {
+    title: "随手记录",
+    description: "记录日常思考、灵感与观察。",
+    home: "首页",
+    empty: "暂时还没有记录，新的思考与灵感将在这里出现。",
+  },
+  en: {
+    title: "Quick Notes",
+    description: "Everyday thoughts, ideas and observations.",
+    home: "Home",
+    empty: "No notes yet. New thoughts and ideas will appear here.",
+  },
+}[lang];
+---
+
+<SiteLayout
+  lang={lang}
+  title={content.title}
+  description={content.description}
+>
+  <main class="notes-page">
+    <nav class="breadcrumb">
+      <a href={`/${lang}/`}>{content.home}</a>
+      <span>/</span>
+      <span>{content.title}</span>
+    </nav>
+
+    <header class="page-header">
+      <h1>{content.title}</h1>
+      <p>{content.description}</p>
+    </header>
+
+    <section class="notes-list">
+      {notes.length > 0 ? (
+        notes.map((note) => (
+          <NoteCard note={note} lang={lang} />
+        ))
+      ) : (
+        <p class="empty">{content.empty}</p>
+      )}
+    </section>
+  </main>
+</SiteLayout>
+
+<style>
+  .notes-page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 35px 24px 90px;
+  }
+
+  .breadcrumb {
+    display: flex;
+    gap: 12px;
+    color: #999;
+    font-size: 14px;
+  }
+
+  .breadcrumb a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .breadcrumb a:hover {
+    color: #a17c50;
+  }
+
+  .page-header {
+    padding: 65px 0 45px;
+    border-bottom: 1px solid #e8e5df;
+  }
+
+  .page-header h1 {
+    font-size: clamp(32px, 5vw, 42px);
+    margin: 0 0 18px;
+  }
+
+  .page-header p {
+    color: #777;
+    line-height: 1.8;
+  }
+
+  .notes-list {
+    margin-top: 20px;
+  }
+
+  .empty {
+    color: #888;
+    line-height: 1.8;
+    padding: 30px 0;
+  }
+
+  @media (max-width: 700px) {
+    .notes-page {
+      padding: 25px 16px 60px;
+    }
+
+    .page-header {
+      padding: 50px 0 35px;
+    }
+  }
+</style>

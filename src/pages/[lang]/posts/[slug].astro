@@ -1,0 +1,285 @@
+﻿
+---
+import { getCollection, render } from "astro:content";
+import SiteLayout from "../../../layouts/SiteLayout.astro";
+import { getTranslation } from "../../../lib/posts";
+import { sections } from "../../../data/categories";
+import type { Language } from "../../../data/categories";
+
+
+
+export async function getStaticPaths() {
+  const posts = await getCollection(
+    "posts",
+    ({ data }) => !data.draft
+  );
+
+  return posts.map((post) => ({
+  params: {
+    lang: post.data.lang,
+    slug: post.id.split("/").pop()?.replace(/\.md$/, "") ?? post.id,
+  },
+  props: { post },
+}));
+}
+
+const { post } = Astro.props;
+const lang = post.data.lang as Language;
+
+const { Content } = await render(post);
+
+const translation = post.data.translationKey
+  ? await getTranslation(post.data.translationKey, lang)
+  : undefined;
+
+const translationSlug = translation
+  ? translation.id.split("/").pop()?.replace(/\.md$/, "")
+  : undefined;
+
+const section = sections.find(
+  (item) => item.slug === post.data.section
+);
+
+const category = section?.categories.find(
+  (item) => item.slug === post.data.category
+);
+
+const text = {
+  zh: {
+    home: "首页",
+    back: "返回分类",
+    translation: "阅读英文版",
+    date: "发布日期",
+    noTranslation: "暂无其他语言版本",
+  },
+  en: {
+    home: "Home",
+    back: "Back to Category",
+    translation: "Read Chinese Version",
+    date: "Published",
+    noTranslation: "No translation available",
+  },
+}[lang];
+
+const categoryUrl = `/${lang}/${post.data.section}/${post.data.category}/`;
+---
+
+<SiteLayout
+  lang={lang}
+  title={post.data.title}
+  description={post.data.description}
+>
+  <main class="article-page">
+    <nav class="breadcrumb">
+      <a href={`/${lang}/`}>{text.home}</a>
+      <span>/</span>
+      {section && (
+        <>
+          <a href={`/${lang}/${section.slug}/`}>
+            {section.name[lang]}
+          </a>
+          <span>/</span>
+        </>
+      )}
+      <a href={categoryUrl}>
+        {category?.name[lang] ?? post.data.category}
+      </a>
+    </nav>
+
+    <header class="article-header">
+      <p class="category-name">
+        {category?.name[lang] ?? post.data.category}
+      </p>
+
+      <h1>{post.data.title}</h1>
+
+      <p class="description">{post.data.description}</p>
+
+      <div class="article-meta">
+        <span>
+          {text.date}：
+          {post.data.pubDate.toLocaleDateString(
+            lang === "zh" ? "zh-CN" : "en-US"
+          )}
+        </span>
+      </div>
+
+      {post.data.tags.length > 0 && (
+        <div class="tags">
+          {post.data.tags.map((tag) => (
+            <span class="tag">{tag}</span>
+          ))}
+        </div>
+      )}
+    </header>
+
+    <article class="article-body">
+      <Content />
+    </article>
+
+    <footer class="article-footer">
+      {translationSlug ? (
+        <a
+          class="translation-link"
+          href={`/${translation!.data.lang}/posts/${translationSlug}/`}
+        >
+          {text.translation} →
+        </a>
+      ) : (
+        <p>{text.noTranslation}</p>
+      )}
+
+      <a class="back-link" href={categoryUrl}>
+        ← {text.back}
+      </a>
+    </footer>
+  </main>
+</SiteLayout>
+
+<style>
+  .article-page {
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 35px 24px 90px;
+  }
+
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    color: #999;
+    font-size: 14px;
+  }
+
+  .breadcrumb a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .breadcrumb a:hover {
+    color: #a17c50;
+  }
+
+  .article-header {
+    padding: 65px 0 40px;
+    border-bottom: 1px solid #e8e5df;
+  }
+
+  .category-name {
+    color: #a17c50;
+    font-size: 14px;
+  }
+
+  .article-header h1 {
+    font-size: clamp(30px, 5vw, 42px);
+    line-height: 1.45;
+    margin: 20px 0;
+  }
+
+  .description {
+    color: #777;
+    font-size: 17px;
+    line-height: 1.9;
+  }
+
+  .article-meta {
+    margin-top: 25px;
+    color: #999;
+    font-size: 13px;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 9px;
+    margin-top: 20px;
+  }
+
+  .tag {
+    background: #f4f2ee;
+    color: #777;
+    padding: 6px 11px;
+    border-radius: 5px;
+    font-size: 13px;
+  }
+
+  .article-body {
+    padding: 40px 0;
+    font-size: 17px;
+    line-height: 2;
+    color: #444;
+    overflow-wrap: anywhere;
+  }
+
+  .article-body :global(h1),
+  .article-body :global(h2),
+  .article-body :global(h3) {
+    color: #222;
+    line-height: 1.5;
+    margin-top: 38px;
+    margin-bottom: 18px;
+  }
+
+  .article-body :global(h2) {
+    font-size: 25px;
+  }
+
+  .article-body :global(h3) {
+    font-size: 21px;
+  }
+
+  .article-body :global(p) {
+    margin: 20px 0;
+  }
+
+  .article-body :global(a) {
+    color: #a17c50;
+  }
+
+  .article-body :global(img) {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+  }
+
+  .article-body :global(blockquote) {
+    border-left: 3px solid #b59a76;
+    margin: 25px 0;
+    padding: 5px 20px;
+    color: #777;
+    background: #faf9f7;
+  }
+
+  .article-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: space-between;
+    padding-top: 30px;
+    border-top: 1px solid #e8e5df;
+  }
+
+  .translation-link,
+  .back-link {
+    color: #a17c50;
+    text-decoration: none;
+  }
+
+  .article-footer p {
+    color: #999;
+  }
+
+  @media (max-width: 600px) {
+    .article-page {
+      padding: 25px 16px 60px;
+    }
+
+    .article-header {
+      padding-top: 45px;
+    }
+
+    .article-body {
+      font-size: 16px;
+    }
+  }
+</style>

@@ -1,0 +1,285 @@
+
+---
+import SiteLayout from "../../layouts/SiteLayout.astro";
+import { sections } from "../../data/categories";
+import type { Language } from "../../data/categories";
+import PostCard from "../../components/PostCard.astro";
+import { getPublishedPosts } from "../../lib/posts";
+import NoteCard from "../../components/NoteCard.astro";
+import { getPublishedNotes } from "../../lib/notes";
+
+export function getStaticPaths() {
+  return [
+    { params: { lang: "zh" } },
+    { params: { lang: "en" } },
+  ];
+}
+
+const { lang } = Astro.params as { lang: Language };
+const latestPosts = (await getPublishedPosts(lang)).slice(0, 5);
+const latestNotes = (await getPublishedNotes(lang)).slice(0, 3);
+
+const content = {
+  zh: {
+    title: "造化的思想空间",
+    subtitle: "让你看见我's Ideas",
+    intro: "思想不应止于接受已有的答案，而应不断追问事物背后的原理。",
+    description: "在哲学、物理、生命、文学与交易之间，探索世界运行的规律。",
+    sectionsTitle: "探索不同领域",
+    latestTitle: "最新文章",
+    latestEmpty: "文章正在整理中，敬请期待。",
+	notesTitle: "随手记录",
+notesEmpty: "这里将记录日常思考、灵感与观察。",
+notesMore: "查看全部记录",
+   
+    enter: "进入栏目",
+  },
+  en: {
+    title: "让你看见我's Ideas",
+    subtitle: "A Space for Independent Thinking",
+    intro: "Thinking should not stop at accepting existing answers. It should keep questioning the principles behind things.",
+    description: "Exploring the principles of the world through philosophy, physics, life, literature and trading.",
+    sectionsTitle: "Explore Topics",
+    latestTitle: "Latest Articles",
+    latestEmpty: "Articles are being prepared. Stay tuned.",
+    notesTitle: "Quick Notes",
+	notesEmpty: "A place for everyday thoughts, ideas and observations.",
+	notesMore: "View All Notes",
+    enter: "Explore",
+  },
+}[lang];
+---
+
+<SiteLayout
+  lang={lang}
+  title={content.title}
+  description={content.description}
+>
+  <main class="home">
+    <section class="hero">
+      <p class="eyebrow">{content.subtitle}</p>
+      <h1>{content.intro}</h1>
+      <p class="description">{content.description}</p>
+    </section>
+
+    <section class="topics">
+      <div class="section-heading">
+        <h2>{content.sectionsTitle}</h2>
+      </div>
+
+      <div class="section-grid">
+        {sections.map((section) => (
+          <article class="section-card">
+            <a class="section-link" href={`/${lang}/${section.slug}/`}>
+              <h3>{section.name[lang]}</h3>
+              <p>{section.description[lang]}</p>
+              <span class="enter">{content.enter} →</span>
+            </a>
+
+            <div class="category-list">
+              {section.categories.map((category) => (
+                <a
+                  href={`/${lang}/${section.slug}/${category.slug}/`}
+                  class="category-link"
+                >
+                  {category.name[lang]}
+                  <span>→</span>
+                </a>
+              ))}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="latest" id="latest">
+  <h2>{content.latestTitle}</h2>
+
+  {latestPosts.length > 0 ? (
+    <div class="post-list">
+      {latestPosts.map((post) => (
+        <PostCard post={post} lang={lang} />
+      ))}
+    </div>
+  ) : (
+    <p>{content.latestEmpty}</p>
+  )}
+</section>
+
+    <section class="notes" id="notes">
+  <div class="notes-heading">
+    <h2>{content.notesTitle}</h2>
+    <a href={`/${lang}/notes/`}>{content.notesMore} →</a>
+  </div>
+
+  {latestNotes.length > 0 ? (
+    <div class="notes-list">
+      {latestNotes.map((note) => (
+        <NoteCard note={note} lang={lang} />
+      ))}
+    </div>
+  ) : (
+    <p>{content.notesEmpty}</p>
+  )}
+</section>
+  </main>
+</SiteLayout>
+
+<style>
+  .home {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 30px 24px 80px;
+  }
+
+  .hero {
+    padding: 90px 20px 100px;
+    text-align: center;
+  }
+
+  .eyebrow {
+    color: #a17c50;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    font-size: 13px;
+  }
+
+  .hero h1 {
+    max-width: 820px;
+    margin: 28px auto;
+    font-size: clamp(30px, 5vw, 48px);
+    line-height: 1.5;
+    font-weight: 600;
+  }
+
+  .description {
+    color: #777;
+    font-size: 16px;
+    line-height: 1.9;
+  }
+
+  .section-heading {
+    margin-bottom: 28px;
+  }
+
+  .section-heading h2,
+  .latest h2,
+  .notes h2 {
+    font-size: 26px;
+    font-weight: 600;
+  }
+
+  .section-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+  }
+
+  .section-card {
+    border: 1px solid #e8e5df;
+    border-radius: 12px;
+    padding: 28px;
+    background: #fff;
+    transition: transform .2s, box-shadow .2s;
+  }
+
+  .section-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, .06);
+  }
+
+  .section-link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .section-link h3 {
+    margin: 0 0 12px;
+    font-size: 22px;
+  }
+
+  .section-link p {
+    color: #777;
+    line-height: 1.8;
+    margin: 0 0 16px;
+  }
+
+  .enter {
+    color: #a17c50;
+    font-size: 14px;
+  }
+
+  .category-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid #eee;
+  }
+
+  .category-link {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    padding: 7px 12px;
+    border-radius: 6px;
+    background: #f6f5f2;
+    color: #555;
+    font-size: 14px;
+    text-decoration: none;
+  }
+
+  .category-link:hover {
+    color: #a17c50;
+    background: #f0ece5;
+  }
+	.notes-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.notes-heading a {
+  color: #a17c50;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.notes-heading a:hover {
+  text-decoration: underline;
+}
+  .latest,
+  .notes {
+    margin-top: 75px;
+    padding-top: 28px;
+    border-top: 1px solid #e8e5df;
+  }
+
+  .latest p,
+  .notes p {
+    color: #888;
+    line-height: 1.8;
+  }
+
+  @media (max-width: 700px) {
+    .home {
+      padding: 10px 16px 50px;
+    }
+
+    .hero {
+      padding: 60px 5px 70px;
+    }
+
+    .section-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .section-card {
+      padding: 22px;
+    }
+  }
+</style>

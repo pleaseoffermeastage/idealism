@@ -1,0 +1,235 @@
+﻿
+---
+import { getCollection, render } from "astro:content";
+import SiteLayout from "../../../layouts/SiteLayout.astro";
+import type { Language } from "../../../data/categories";
+import { getNoteTranslation } from "../../../lib/notes";
+
+export async function getStaticPaths() {
+  const notes = await getCollection(
+    "notes",
+    ({ data }) => !data.draft
+  );
+
+  return notes.map((note) => ({
+    params: {
+      lang: note.data.lang,
+      slug: note.id.split("/").pop()?.replace(/\.md$/, "") ?? note.id,
+    },
+    props: { note },
+  }));
+}
+
+const { note } = Astro.props;
+
+const lang = note.data.lang as Language;
+const otherLang: Language = lang === "zh" ? "en" : "zh";
+
+const { Content } = await render(note);
+
+const translation = note.data.translationKey
+  ? await getNoteTranslation(note.data.translationKey, lang)
+  : undefined;
+
+const translationSlug = translation
+  ? translation.id.split("/").pop()?.replace(/\.md$/, "")
+  : undefined;
+
+const content = {
+  zh: {
+    home: "首页",
+    notes: "随手记录",
+    published: "发布于",
+    readOther: "阅读英文版",
+    back: "返回随手记录",
+  },
+  en: {
+    home: "Home",
+    notes: "Quick Notes",
+    published: "Published on",
+    readOther: "Read Chinese Version",
+    back: "Back to Quick Notes",
+  },
+}[lang];
+
+const date = note.data.pubDate.toLocaleDateString(
+  lang === "zh" ? "zh-CN" : "en-US",
+  {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  }
+);
+---
+
+<SiteLayout
+  lang={lang}
+  title={note.data.title}
+  description={note.data.description}
+>
+  <main class="note-page">
+    <nav class="breadcrumb">
+      <a href={`/${lang}/`}>{content.home}</a>
+      <span>/</span>
+      <a href={`/${lang}/notes/`}>{content.notes}</a>
+      <span>/</span>
+      <span>{note.data.title}</span>
+    </nav>
+
+    <article>
+      <header class="note-header">
+        <h1>{note.data.title}</h1>
+
+        <p class="description">{note.data.description}</p>
+
+        <div class="meta">
+          <span>{content.published} {date}</span>
+        </div>
+
+        {note.data.tags.length > 0 && (
+          <div class="tags">
+            {note.data.tags.map((tag) => (
+              <span>{tag}</span>
+            ))}
+          </div>
+        )}
+
+        {translation && translationSlug && (
+          <a
+            class="translation-link"
+            href={`/${otherLang}/notes/${translationSlug}/`}
+          >
+            {content.readOther} →
+          </a>
+        )}
+      </header>
+
+      <div class="note-content">
+        <Content />
+      </div>
+
+      <footer class="note-footer">
+        <a href={`/${lang}/notes/`}>
+          ← {content.back}
+        </a>
+      </footer>
+    </article>
+  </main>
+</SiteLayout>
+
+<style>
+  .note-page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 35px 24px 90px;
+  }
+
+  .breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    color: #999;
+    font-size: 14px;
+  }
+
+  .breadcrumb a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .breadcrumb a:hover {
+    color: #a17c50;
+  }
+
+  .note-header {
+    padding: 65px 0 45px;
+    border-bottom: 1px solid #e8e5df;
+  }
+
+  .note-header h1 {
+    font-size: clamp(30px, 5vw, 42px);
+    line-height: 1.5;
+    margin: 0 0 20px;
+  }
+
+  .description {
+    color: #777;
+    font-size: 17px;
+    line-height: 1.9;
+  }
+
+  .meta {
+    color: #999;
+    font-size: 14px;
+    margin-top: 22px;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 18px;
+  }
+
+  .tags span {
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: #f6f5f2;
+    color: #777;
+    font-size: 12px;
+  }
+
+  .translation-link {
+    display: inline-block;
+    margin-top: 22px;
+    color: #a17c50;
+    text-decoration: none;
+    font-size: 14px;
+  }
+
+  .note-content {
+    padding: 35px 0;
+    font-size: 17px;
+    line-height: 2;
+    color: #444;
+  }
+
+  .note-content :global(h2),
+  .note-content :global(h3) {
+    margin-top: 35px;
+    margin-bottom: 15px;
+    color: #333;
+  }
+
+  .note-content :global(p) {
+    margin: 20px 0;
+  }
+
+  .note-content :global(strong) {
+    color: #333;
+  }
+
+  .note-footer {
+    padding-top: 25px;
+    border-top: 1px solid #e8e5df;
+  }
+
+  .note-footer a {
+    color: #a17c50;
+    text-decoration: none;
+  }
+
+  @media (max-width: 700px) {
+    .note-page {
+      padding: 25px 16px 60px;
+    }
+
+    .note-header {
+      padding: 50px 0 35px;
+    }
+
+    .note-content {
+      font-size: 16px;
+    }
+  }
+</style>

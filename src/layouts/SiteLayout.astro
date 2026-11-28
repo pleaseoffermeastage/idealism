@@ -1,0 +1,242 @@
+﻿
+---
+import { sections } from "../data/categories";
+import type { Language } from "../data/categories";
+
+interface Props {
+  lang: Language;
+  title: string;
+  description?: string;
+}
+
+const { lang, title, description = "" } = Astro.props;
+const otherLang: Language = lang === "zh" ? "en" : "zh";
+---
+
+<!doctype html>
+<html lang={lang === "zh" ? "zh-CN" : "en"}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title} | 让你看见我's Ideas</title>
+  </head>
+  <body>
+    <header class="header">
+      <div class="header-inner">
+        <a class="brand" href={`/${lang}/`}>
+          <strong>让你看见我's Ideas</strong>
+          <span>{lang === "zh" ? "造化的思想空间" : "Ideas & Reflections"}</span>
+        </a>
+
+        <nav class="navigation">
+          {sections.map((section) => (
+            <div class="nav-item">
+              <a class="nav-title" href={`/${lang}/${section.slug}/`}>
+                {section.name[lang]}
+                <span>⌄</span>
+              </a>
+              <div class="dropdown">
+                {section.categories.map((category) => (
+                  <a href={`/${lang}/${section.slug}/${category.slug}/`}>
+                    {category.name[lang]}
+                    <small>{category.name[otherLang]}</small>
+                  </a>
+                ))}
+              </div>
+            </div>
+          ))}
+        </nav>
+
+        <a class="language" href={`/${otherLang}/`}>
+          {lang === "zh" ? "English" : "中文"}
+        </a>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="footer">
+      <div>
+        <strong>让你看见我's Ideas</strong>
+        <p>
+          {lang === "zh"
+            ? "独立思考 · 自由探索 · 忠于求真"
+            : "Independent Thinking · Free Exploration · Truth"}
+        </p>
+      </div>
+      <span>© 2026 让你看见我's Ideas</span>
+    </footer>
+  </body>
+</html>
+
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    color: #252a27;
+    background: #fff;
+    font-family: "Segoe UI", "Microsoft YaHei", Arial, sans-serif;
+    line-height: 1.7;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: #fffffffa;
+    border-bottom: 1px solid #e9ece9;
+  }
+
+  .header-inner {
+    max-width: 1180px;
+    min-height: 76px;
+    margin: auto;
+    padding: 12px 25px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+  }
+
+  .brand {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    line-height: 1.4;
+  }
+
+  .brand strong {
+    font-size: 18px;
+  }
+
+  .brand span {
+    color: #929992;
+    font-size: 11px;
+  }
+
+  .navigation {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+  }
+
+  .nav-item {
+    position: relative;
+    padding: 25px 0;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .nav-title span {
+    margin-left: 5px;
+    color: #999;
+  }
+
+  .dropdown {
+    display: none;
+    position: absolute;
+    top: 65px;
+    left: -12px;
+    width: 210px;
+    padding: 8px;
+    background: white;
+    border: 1px solid #e8ebe8;
+    border-radius: 7px;
+    box-shadow: 0 12px 30px #00000012;
+  }
+
+  .nav-item:hover .dropdown,
+  .nav-item:focus-within .dropdown {
+    display: block;
+  }
+
+  .dropdown a {
+    display: flex;
+    flex-direction: column;
+    padding: 9px 10px;
+    border-radius: 4px;
+  }
+
+  .dropdown a:hover {
+    background: #f3f5f3;
+  }
+
+  .dropdown small {
+    color: #999;
+    font-size: 11px;
+    font-weight: 400;
+  }
+
+  .language {
+    color: #627568;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  .footer {
+    max-width: 1180px;
+    margin: auto;
+    padding: 30px 25px;
+    border-top: 1px solid #e9ece9;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .footer strong {
+    font-size: 14px;
+  }
+
+  .footer p,
+  .footer > span {
+    color: #929992;
+    font-size: 11px;
+  }
+
+  @media (max-width: 850px) {
+    .header-inner {
+      flex-wrap: wrap;
+    }
+
+    .navigation {
+      order: 3;
+      width: 100%;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .nav-item {
+      padding: 8px 0;
+      font-size: 12px;
+    }
+
+    .dropdown {
+      top: 35px;
+    }
+  }
+
+  @media (max-width: 550px) {
+    .navigation {
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      column-gap: 20px;
+    }
+
+    .footer {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+  }
+</style>

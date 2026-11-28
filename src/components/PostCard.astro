@@ -1,0 +1,140 @@
+
+---
+interface Props {
+  post: {
+    id: string;
+    data: {
+      title: string;
+      description: string;
+      pubDate: Date;
+      section: string;
+      category: string;
+      cover?: string;
+      tags: string[];
+    };
+  };
+  lang: "zh" | "en";
+}
+
+const { post, lang } = Astro.props;
+
+const slug = post.id.split("/").pop()?.replace(/\.md$/, "") ?? post.id;
+
+const date = post.data.pubDate.toLocaleDateString(
+  lang === "zh" ? "zh-CN" : "en-US",
+  {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  }
+);
+---
+
+<article class="post-card">
+  {post.data.cover && (
+    <a href={`/${lang}/posts/${slug}/`} class="cover-link">
+      <img
+        src={post.data.cover}
+        alt={post.data.title}
+        class="cover"
+        loading="lazy"
+      />
+    </a>
+  )}
+
+  <div class="post-content">
+    <time datetime={post.data.pubDate.toISOString()}>
+      {date}
+    </time>
+
+    <h3>
+      <a href={`/${lang}/posts/${slug}/`}>
+        {post.data.title}
+      </a>
+    </h3>
+
+    <p>{post.data.description}</p>
+
+    {post.data.tags.length > 0 && (
+      <div class="tags">
+        {post.data.tags.map((tag) => (
+          <span>{tag}</span>
+        ))}
+      </div>
+    )}
+  </div>
+</article>
+
+<style>
+  .post-card {
+    display: flex;
+    gap: 1.25rem;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid var(--border-color, #e5e7eb);
+  }
+
+  .cover-link {
+    display: block;
+    flex: 0 0 180px;
+  }
+
+  .cover {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 8px;
+  }
+
+  .post-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  time {
+    color: #888;
+    font-size: 0.85rem;
+  }
+
+  h3 {
+    margin: 0.5rem 0;
+  }
+
+  h3 a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  h3 a:hover {
+    color: var(--accent-color, #4776e6);
+  }
+
+  p {
+    color: var(--text-muted, #777);
+    line-height: 1.7;
+    margin: 0.5rem 0;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .tags span {
+    font-size: 0.8rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    background: var(--tag-background, #f0f0f0);
+  }
+
+  @media (max-width: 600px) {
+    .post-card {
+      gap: 0.8rem;
+    }
+
+    .cover-link {
+      flex-basis: 110px;
+    }
+  }
+</style>

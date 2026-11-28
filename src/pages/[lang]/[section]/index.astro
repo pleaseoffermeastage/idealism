@@ -1,0 +1,219 @@
+
+---
+import SiteLayout from "../../../layouts/SiteLayout.astro";
+import { sections } from "../../../data/categories";
+import PostCard from "../../../components/PostCard.astro";
+import { getPostsBySection } from "../../../lib/posts";
+import type { Language } from "../../../data/categories";
+
+export function getStaticPaths() {
+  const languages: Language[] = ["zh", "en"];
+
+  return languages.flatMap((lang) =>
+    sections.map((section) => ({
+      params: {
+        lang,
+        section: section.slug,
+      },
+      props: {
+        lang,
+        section,
+      },
+    }))
+  );
+}
+
+const { lang, section } = Astro.props;
+const otherLang: Language = lang === "zh" ? "en" : "zh";
+const posts = await getPostsBySection(
+  lang,
+  section.slug
+);
+
+const pageText = {
+  zh: {
+    home: "首页",
+    categories: "所属分类",
+    articles: "最新文章",
+    empty: "该栏目暂时还没有文章，内容正在整理中。",
+    enter: "进入分类",
+  },
+  en: {
+    home: "Home",
+    categories: "Categories",
+    articles: "Latest Articles",
+    empty: "There are no articles in this section yet.",
+    enter: "Explore Category",
+  },
+}[lang];
+---
+
+<SiteLayout
+  lang={lang}
+  title={section.name[lang]}
+  description={section.description[lang]}
+>
+  <main class="section-page">
+    <nav class="breadcrumb">
+      <a href={`/${lang}/`}>{pageText.home}</a>
+      <span>/</span>
+      <span>{section.name[lang]}</span>
+    </nav>
+
+    <header class="section-header">
+      <p class="eyebrow">{section.name[otherLang]}</p>
+      <h1>{section.name[lang]}</h1>
+      <p class="description">{section.description[lang]}</p>
+    </header>
+
+    <section class="categories">
+      <h2>{pageText.categories}</h2>
+
+      <div class="category-grid">
+        {section.categories.map((category) => (
+          <a
+            class="category-card"
+            href={`/${lang}/${section.slug}/${category.slug}/`}
+          >
+            <h3>{category.name[lang]}</h3>
+            <p>{category.description[lang]}</p>
+            <span>{pageText.enter} →</span>
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <section class="articles">
+  <h2>{pageText.articles}</h2>
+
+  {posts.length > 0 ? (
+    <div class="post-list">
+      {posts.map((post) => (
+        <PostCard post={post} lang={lang} />
+      ))}
+    </div>
+  ) : (
+    <p>{pageText.empty}</p>
+  )}
+</section>
+  </main>
+</SiteLayout>
+
+<style>
+  .section-page {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 35px 24px 90px;
+  }
+
+  .breadcrumb {
+    display: flex;
+    gap: 12px;
+    color: #999;
+    font-size: 14px;
+  }
+
+  .breadcrumb a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .breadcrumb a:hover {
+    color: #a17c50;
+  }
+
+  .section-header {
+    padding: 75px 0 65px;
+    border-bottom: 1px solid #e8e5df;
+  }
+
+  .eyebrow {
+    color: #a17c50;
+    letter-spacing: 2px;
+    font-size: 13px;
+  }
+
+  h1 {
+    margin: 18px 0;
+    font-size: clamp(32px, 5vw, 46px);
+  }
+
+  .description {
+    color: #777;
+    font-size: 17px;
+    line-height: 1.9;
+  }
+
+  .categories {
+    margin-top: 55px;
+  }
+
+  h2 {
+    font-size: 25px;
+    margin-bottom: 28px;
+  }
+
+  .category-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .category-card {
+    display: block;
+    padding: 26px;
+    border: 1px solid #e8e5df;
+    border-radius: 10px;
+    text-decoration: none;
+    color: inherit;
+    transition: transform .2s, box-shadow .2s;
+  }
+
+  .category-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, .06);
+  }
+
+  .category-card h3 {
+    font-size: 20px;
+    margin: 0 0 14px;
+  }
+
+  .category-card p {
+    color: #777;
+    line-height: 1.8;
+    min-height: 55px;
+  }
+
+  .category-card span {
+    display: inline-block;
+    margin-top: 12px;
+    color: #a17c50;
+    font-size: 14px;
+  }
+
+  .articles {
+    margin-top: 75px;
+    padding-top: 30px;
+    border-top: 1px solid #e8e5df;
+  }
+
+  .articles p {
+    color: #888;
+    line-height: 1.8;
+  }
+
+  @media (max-width: 700px) {
+    .category-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .section-page {
+      padding: 25px 16px 60px;
+    }
+
+    .section-header {
+      padding: 55px 0 45px;
+    }
+  }
+</style>
