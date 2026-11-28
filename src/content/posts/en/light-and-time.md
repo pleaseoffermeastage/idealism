@@ -1,20 +1,19 @@
 ---
 title: "Light and Time: Reflections on the Physical World"
-description: "Rethinking the relationship between the speed of light, motion and time."
-lang: "en"
-section: "academic"
-category: "physics"
+description: Rethinking the relationship between the speed of light, motion and time.
+lang: en
+section: academic
+category: physics
 tags:
   - Physics
   - Speed of Light
   - Time
   - Relativity
-cover: "/images/light-and-time.jpg"
+cover: /images/ai排行.jpg
 pubDate: 2026-11-28
 draft: false
-translationKey: "light-and-time-001"
+translationKey: light-and-time-001
 ---
-
 # Light and Time: Reflections on the Physical World
 
 This is my first test article.
