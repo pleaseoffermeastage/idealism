@@ -34,6 +34,7 @@ content:
             type: select
             required: true
             readonly: true
+            default: zh
             options:
               values: [zh]
           - name: section
@@ -133,6 +134,7 @@ content:
             type: select
             required: true
             readonly: true
+            default: zh
             options:
               values: [zh]
           - name: tags
@@ -192,6 +194,7 @@ content:
             type: select
             required: true
             readonly: true
+            default: en
             options:
               values: [en]
           - name: section
@@ -291,6 +294,7 @@ content:
             type: select
             required: true
             readonly: true
+            default: en
             options:
               values: [en]
           - name: tags
